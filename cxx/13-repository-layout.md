@@ -19,20 +19,37 @@ src/<module>/include/<project>/<module>/   that module's headers
 src/<module>/*.cpp
 src/include/<project>/<project>.hpp        umbrella header
 tests/<module>/                            mirrors src/, one directory per module
+tests/core/                                the umbrella header's test (CXX-13.5)
 tests/consumer/                            the installed-package consumer
 docs/                                      EN-03.3
 examples/<name>/                           where the repository ships programs
 ```
 
 A package whose library is a single module has no module subdirectories. Its
-sources are `src/*.cpp`, its public headers are `include/<project>/`, and its
-tests are directly under `tests/`.
+sources are `src/*.cpp`, its public headers, the umbrella header among them, are
+`include/<project>/`, and its tests are directly under `tests/`.
 
 A module is a target that installs public headers through a `FILE_SET HEADERS`.
 A package is single-module when it has exactly one module and multi-module
 otherwise. The umbrella target belongs to no module and is excluded from the
 count. A target carrying only flags or configuration installs no headers and
 is not a module.
+
+The umbrella target is an `INTERFACE` target named `<project>_core`, with the
+alias `<project>::core`. It links the modules whose headers the umbrella header
+re-exports, and it alone installs that header. In a single-module package the
+umbrella header shares the module's include directory and is not a second header
+set.
+
+The umbrella header must compile in every build of the package. These include
+the host build that runs its tests and a build without optional dependencies.
+Inside one `// IWYU pragma: begin_exports` block, it re-exports each public
+header that compiles, and whose module exists, in all of those builds. It leaves
+out every other public header. It also leaves out the headers of test-support
+and benchmark modules, and headers that set or check a third-party library's
+options. Its file comment names the kinds of public header it leaves out.
+
+A module with sources is declared `STATIC`.
 
 Each module has one directory. Two unrelated installed header sets in one
 directory are two modules that need separating, regardless of their targets'
@@ -45,7 +62,22 @@ repeated reassessment and tree-wide moves to correct a misclassified package.
 directory lets a reader find its contents in one place.
 
 The umbrella header belongs to no module. It provides the project entry point
-and version constants (CXX-13.5) at `src/include/<project>/`.
+and version constants (CXX-13.5) at `src/include/<project>/`. A fixed target name
+lets a consumer link any library without looking the name up. If a module
+installed the umbrella header, a consumer linking that module alone could include
+the header without linking the other modules it exposes.
+
+A re-exported platform header would stop the umbrella header from compiling in
+the package's other builds, and the umbrella target cannot link a module that a
+build does not define. A re-exported header of third-party options would impose
+those options on every consumer.
+
+`misc-include-cleaner` reads the export block, so a consumer that includes only
+the umbrella header passes. One block needs one pragma pair, however many
+headers it holds.
+
+Without `STATIC`, `BUILD_SHARED_LIBS` in a consumer's build changes how the
+module is linked.
 
 **Enforcement.** review.
 **Deviation.** permitted with record — a vendored third-party tree keeps its own
@@ -58,6 +90,8 @@ repository layout.
 
 **Statement.** Unit tests must live under `tests/`, in a directory structure
 mirroring `src/`. A test for code in `src/<module>/` is in `tests/<module>/`.
+In a multi-module package the umbrella header's test is in `tests/core/`, which
+mirrors no module.
 Test sources are named `<subject>_test.cpp`; fuzz targets `<subject>_fuzz.cpp`.
 
 `src/` contains no test code.
@@ -127,6 +161,13 @@ translation unit of the library itself.
 
 A header-only library, having no translation unit, binds them in its test suite
 instead, and records why.
+
+Every library advertising its version tests the constants on the host; for a
+header-only library this is the test that binds them. The test is
+`VersionMatchesTheBuildSystem` in `tests/core/<project>_test.cpp`, or
+`tests/<project>_test.cpp` in a single-module package. Its executable,
+`<project>_core_tests`, links `<project>::core` and names no module of the
+library.
 
 **Rationale.** The build version reaches package consumers through
 `find_package`; the header version reaches callers reading its constants.

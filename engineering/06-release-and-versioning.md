@@ -43,10 +43,16 @@ entry must state what a consumer has to change in their code, not only what
 changed in this project. Non-breaking notes may be generated from merged
 changes. Breaking entries are written by hand.
 
+The entries are grouped under the headings `Breaking`, `Added`, `Fixes`,
+`Known issues` and `Other changes`, in that order. A heading with no entry is
+left out.
+
 **Rationale.** Consumers need instructions for upgrading. Saying that
 `Queue::append` returns `Result<T>` identifies a change. Telling consumers to
 check the result because a full queue rejects an append and retains its contents
 explains how to respond. Generated notes cannot supply those instructions.
+Fixed headings let a consumer of several projects find the breaking entries in
+each without reading the rest.
 
 Writing notes at the tag avoids maintaining an unreleased section throughout
 development. Such a section can become stale while every gate still passes.
@@ -104,17 +110,28 @@ change a result several-fold or determine whether instrumentation is possible.
 
 **Statement.** Every tracked source and header must carry an SPDX licence
 identifier as its first line, in the machine-readable form
-`SPDX-License-Identifier: <id>`, matching the repository's `LICENSE`.
+`SPDX-License-Identifier: <id>`, matching the repository's `LICENSE`. Where the
+file format reserves the first line, as for an interpreter line or a Dockerfile
+parser directive, the identifier follows it.
+
+Build code is source: CMake files and Dockerfiles carry the identifier.
+Configuration data, such as TOML, YAML, INI and JSON files, is exempt.
+
+A file copied from a third party is exempt: it keeps its own licence notice, and
+any identifier in it names that licence.
 
 **Rationale.** A source file can be copied without the root licence. An SPDX
 identifier carries the licensing information with it without changing the legal
 terms. Its fixed spelling lets licence scanners read it.
 
+Build code is copied between repositories as readily as program code.
+Configuration data records a project's choices and is rarely reused, and JSON
+has no comment syntax to hold the line.
+
 **Enforcement.** gate:spdx (partial), review.
 **Deviation.** never.
 
-**Mechanism.** The `spdx` gate for C and C++ sources under an MIT licence;
-review otherwise.
+**Mechanism.** The `spdx` gate for the file types it supports; review otherwise.
 
 ## EN-06.9 — Target code passes its device tests before merge
 

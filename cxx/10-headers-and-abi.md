@@ -17,8 +17,9 @@ checks self-containment continuously (CXX-01.4).
 ## CXX-10.2 — Public headers are a namespaced tree
 
 **Statement.** Public headers must live under a directory named for the project,
-and must be included as `<project/module/thing.hpp>`. Implementation details
-live under a `detail/` subdirectory outside the public surface.
+and must be included by that path, in quotes, as in
+`"project/module/thing.hpp"` (CXX-01.4). Implementation details live under a
+`detail/` subdirectory outside the public surface.
 
 **Rationale.** The project prefix prevents header-name collisions and
 identifies the owner of each include. `detail/` marks reachable headers that

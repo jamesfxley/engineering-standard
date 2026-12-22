@@ -9,7 +9,8 @@ exercise it must cite that identifier.
 Cite the ID where the guarantee is implemented and where it is tested, not on
 every line that contributes. In a comment the ID is a trailing tag after the
 sentence it supports; it does not replace the explanation. Outside the
-specification, a heading carries no ID, and neither does a README.
+specification, a heading carries no ID, and neither does the README at the
+repository root.
 
 **Rationale.** A citation lets readers find the specification from the code.
 They can establish which guarantees a change affects and whether a behaviour is
