@@ -3,8 +3,8 @@
 This repository defines engineering rules, language tiers and the enforcement
 contract. A change is complete when `python3 check.py` (`py -3 check.py` on
 Windows) passes in the final state and the diff has been reviewed for rule
-meaning and honest enforcement claims. The checker validates structure; it
-cannot establish that a consumer enforces a rule.
+meaning and honest enforcement claims. CI runs the same command. The checker
+validates structure; it cannot establish that a consumer enforces a rule.
 
 `main` is protected. Follow [EN-07.1](engineering/07-version-control.md#en-071--a-branch-names-its-issue)
 for branches and [EN-07.5](engineering/07-version-control.md#en-075--main-advances-only-by-squash-merge)

@@ -106,3 +106,31 @@ second case before users report it.
 **Deviation.** permitted.
 
 **Mechanism.** observability requirement IDs; review.
+
+## CXX-07.7 — An error enumeration describes itself
+
+**Statement.** An error enumeration is one that a function returns, alone or in a
+result type, to say which failure occurred. Each of its enumerators is a failure,
+except for at most one success value. An enumeration that also reports progress,
+partial success or another outcome is a status, and this rule does not cover it.
+
+A public error enumeration must declare its success value, where it has one, as
+`NONE = 0`. It must have a `[[nodiscard]]` function
+`const char* describe(<enumeration>)` in the enclosing namespace. The function
+returns a short, stable, null-terminated name for each enumerator, and never a
+null pointer.
+
+**Rationale.** Without a shared function, each caller logs a bare number or
+writes its own table, which goes stale when an enumerator is added. A C string
+passes to `printf`-style loggers, which embedded targets commonly use, without a
+copy. A `std::string_view` does not guarantee the terminator they need.
+
+A value-initialised enumeration holds zero. Stating `NONE = 0` makes that
+success by declaration, so inserting an enumerator above it cannot turn a
+default into a failure.
+
+**Enforcement.** compiler (-Wswitch), review.
+**Deviation.** permitted with record.
+
+**Mechanism.** `describe` switches over the enumeration without a `default`
+(CXX-03.6), so an enumerator without a name is a compiler warning.

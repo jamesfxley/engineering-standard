@@ -62,6 +62,7 @@ Concrete diagnostic names and check boundaries are in each clause.
 | CXX-07.4 — Errors are not swallowed | — | gate:lint (partial) | review |
 | CXX-07.5 — Destructors and move operations do not throw | — | gate:lint (partial) | review |
 | CXX-07.6 — Failures are observable | — | — | review |
+| CXX-07.7 — An error enumeration describes itself | — | — | compiler (-Wswitch); review |
 | CXX-08.1 — Shared mutable state is synchronised or eliminated | — | gate:lint (partial) | build (-fsanitize=thread); review |
 | CXX-08.2 — Memory order is chosen, not defaulted past | — | — | review |
 | CXX-08.3 — Interrupt context is a separate execution context | — | — | review |

@@ -6,9 +6,17 @@
 SPDX licence identifier EN-06.8 requires. An `#ifndef` include guard must not be
 used. Any other file-level comment goes after the pragma.
 
+A public header must carry a `\file` documentation comment that says what the
+header provides, directly after the pragma and before the includes. A `.cpp`
+file carries none.
+
 **Rationale.** Every supported compiler recognises `#pragma once`. Include
 guards require names to be maintained when headers move or are renamed. Duplicate
 guard names can cause a header to expand to nothing without a diagnostic.
+
+The API reference is generated from public headers (EN-03.4), and Doxygen
+includes a header's macros only where the file itself is documented. One position
+lets a reader find the description before the includes.
 
 `#ifndef` remains valid for a configuration macro with a default, such as
 `#ifndef PROJECT_MAX_HEADERS`. That use is not an include guard.
@@ -68,12 +76,18 @@ short names).
 ## CXX-01.4 — Include order
 
 **Statement.** Includes must be ordered: the matching header for this translation
-unit; then C++ standard library; then external dependencies; then this project's
-headers. Each group is alphabetised and separated from the next by a blank line.
+unit; then the C++ standard library; then platform and third-party headers; then
+headers of this project and of other projects under this standard. The second and
+third groups use angle brackets. The matching header and the last group use
+quotes. Each group is alphabetised and separated from the next by a blank line.
 
 **Rationale.** Including the matching header first checks that it is
 self-contained. A missing include then fails in the owning translation unit
 before it affects a consumer.
+
+The include form separates the groups for the formatter. With one form, it could
+tell a project's own `<project/thing.hpp>` from a third-party header only from a
+list of project names.
 
 **Enforcement.** gate:format (partial), gate:lint (partial), review.
 **Deviation.** never.
